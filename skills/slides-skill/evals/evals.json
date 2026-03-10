@@ -1,0 +1,23 @@
+{
+  "skill_name": "slides-skill",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I need a portable slide deck in a single HTML file for a local-first sync engine we're building. Audience is technical founders and senior engineers at a small conference. I want around 10 slides, dark theme, sharp but not hypey tone, and I want the talk to explain the problem, how the sync model works, tradeoffs, architecture, and why it matters.",
+      "expected_output": "A single self-contained HTML presentation with a strong thesis, technical narrative arc, dark visual language, reusable slide patterns, and no external font dependencies.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Create slides for a board meeting about why our cooperative internet provider should invest in community-owned fiber expansion. Keep it concise, persuasive, and visually strong. I didn't decide the exact angle yet.",
+      "expected_output": "The skill should first clarify the missing context that most affects the deck, then produce a single-file HTML presentation tailored to an executive or board audience with a persuasive but credible structure.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Make a keynote-style HTML deck about secure software supply chains for policy people who are not deeply technical. I want something educational, around 12 slides, with clear analogies, a few diagrams, and an honest limitations section. It should be easy to send around as one file.",
+      "expected_output": "A single portable HTML deck that adapts the slide system to a less technical audience, uses explanatory pacing, includes diagrams and limitations, and stays dependency-light with inline CSS and JavaScript only.",
+      "files": []
+    }
+  ]
+}

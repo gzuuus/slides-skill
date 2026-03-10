@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Presentation Title</title>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg2: #12121a;
+      --text: #e8e8f0;
+      --dim: #9595b0;
+      --accent: #f7931a;
+      --accent2: #7c5cff;
+      --green: #00d4aa;
+      --red: #ff4466;
+      --blue: #4488ff;
+      --card: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.08);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 60px 80px;
+      opacity: 0;
+      transform: translateX(48px);
+      transition: all 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    .slide.prev {
+      opacity: 0;
+      transform: translateX(-48px);
+    }
+
+    h1 { font-size: 3.4rem; line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 16px; }
+    h2 { font-size: 2.2rem; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 24px; }
+    h3 { font-size: 1.1rem; margin-bottom: 12px; color: var(--accent); }
+
+    p, li, td { color: var(--dim); line-height: 1.6; }
+    strong { color: var(--text); }
+
+    .subtitle { font-size: 1.2rem; margin-bottom: 10px; color: var(--dim); }
+    .content-left { align-items: flex-start; text-align: left; }
+    .center { text-align: center; }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    .card, .stat-box, .diagram-box, pre {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .card { padding: 26px; }
+    .stat-box { padding: 28px 20px; text-align: center; }
+    .diagram-box, pre {
+      padding: 22px 24px;
+      width: 100%;
+      max-width: 920px;
+      overflow-x: auto;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      white-space: pre-wrap;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .tag-accent { background: rgba(247,147,26,0.14); color: var(--accent); }
+    .tag-purple { background: rgba(124,92,255,0.14); color: var(--accent2); }
+    .tag-green { background: rgba(0,212,170,0.14); color: var(--green); }
+    .tag-blue { background: rgba(68,136,255,0.14); color: var(--blue); }
+
+    .pill-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+
+    ul { list-style: none; }
+    li { padding: 6px 0; }
+    li::before { content: "→ "; color: var(--accent); font-weight: 700; }
+
+    table { width: 100%; border-collapse: collapse; max-width: 1000px; }
+    th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    th { color: var(--accent); border-bottom-width: 2px; }
+
+    #progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      z-index: 100;
+      transition: width 0.25s ease;
+    }
+
+    #nav {
+      position: fixed;
+      right: 24px;
+      bottom: 18px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      z-index: 100;
+      color: var(--dim);
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+    }
+
+    #nav button {
+      background: var(--card);
+      color: var(--dim);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+
+    .speaker-note {
+      display: none;
+      position: fixed;
+      left: 24px;
+      bottom: 52px;
+      max-width: 420px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: rgba(247,147,26,0.08);
+      border: 1px solid rgba(247,147,26,0.2);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      z-index: 100;
+    }
+
+    body.show-notes .speaker-note { display: block; }
+
+    @media (max-width: 800px) {
+      .slide { padding: 28px 20px; }
+      h1 { font-size: 2.2rem; }
+      h2 { font-size: 1.6rem; }
+      .two-col, .three-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress"></div>
+
+  <section class="slide active center" data-time="0:30">
+    <div class="pill-row" style="justify-content:center; margin-bottom: 20px;">
+      <span class="tag tag-accent">Topic</span>
+      <span class="tag tag-purple">Theme</span>
+      <span class="tag tag-green">Signal</span>
+    </div>
+    <h1>Presentation Title</h1>
+    <p class="subtitle">A portable single-file HTML slide deck</p>
+    <div class="diagram-box" style="display:inline-block; text-align:left; max-width: 700px;">
+One clear thesis.
+Strong visual rhythm.
+Portable by default.
+    </div>
+    <div class="speaker-note">Open with the central framing and why the subject matters.</div>
+  </section>
+
+  <section class="slide content-left" data-time="1:00">
+    <h2>Agenda</h2>
+    <div class="card-grid">
+      <div class="card"><h3>Problem</h3><p>What tension or opportunity sets up the talk.</p></div>
+      <div class="card"><h3>Mechanism</h3><p>How the core idea works in practical terms.</p></div>
+      <div class="card"><h3>Proof</h3><p>Examples, cases, implementation, or evidence.</p></div>
+      <div class="card"><h3>Conclusion</h3><p>The distilled takeaway the audience should remember.</p></div>
+    </div>
+    <div class="speaker-note">Orient the audience quickly and show the path through the story.</div>
+  </section>
+
+  <div id="nav">
+    <button onclick="prevSlide()">← Prev</button>
+    <span id="counter">1 / 2</span>
+    <button onclick="nextSlide()">Next →</button>
+    <button onclick="toggleNotes()">📝</button>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    let current = 0;
+
+    function showSlide(index) {
+      slides.forEach((slide, i) => {
+        slide.classList.remove('active', 'prev');
+        if (i === index) slide.classList.add('active');
+        else if (i < index) slide.classList.add('prev');
+      });
+
+      current = index;
+      document.getElementById('counter').textContent = `${index + 1} / ${slides.length}`;
+      document.getElementById('progress').style.width = `${((index + 1) / slides.length) * 100}%`;
+    }
+
+    function nextSlide() {
+      if (current < slides.length - 1) showSlide(current + 1);
+    }
+
+    function prevSlide() {
+      if (current > 0) showSlide(current - 1);
+    }
+
+    function toggleNotes() {
+      document.body.classList.toggle('show-notes');
+    }
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight' || event.key === ' ' || event.key === 'Enter') {
+        event.preventDefault();
+        nextSlide();
+      }
+      if (event.key === 'ArrowLeft' || event.key === 'Backspace') {
+        event.preventDefault();
+        prevSlide();
+      }
+      if (event.key === 'n') toggleNotes();
+      if (event.key === 'f') document.documentElement.requestFullscreen?.();
+    });
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (event) => {
+      touchStartX = event.touches[0].clientX;
+    });
+    document.addEventListener('touchend', (event) => {
+      const diff = event.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(diff) > 50) diff > 0 ? prevSlide() : nextSlide();
+    });
+
+    showSlide(0);
+  </script>
+</body>
+</html>
